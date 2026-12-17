@@ -1,21 +1,36 @@
-name: Fitpulse CI
-on: 
+name: FastPulse CI
+on:
   push:
-    branches:[main]
-  pull_request: 
-    branches: [main]
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
 
 jobs:
-  build:
-  runs-on:  Ubuntu-latest
-  steps:
-  -name: check out code
-  uses: action/checkout@v4
+  build-and-test:
+    name: Build & Quick Check
+    runs-on: ubuntu-latest
 
-  -name:List project files
-  run:|
-  test -f README.md || { echo "README.md is missing"; exit 1;}
-  test -f plan.html || { echo "plan.html is missing"; exit 1;}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
 
-  -name: Build message
-  run: echo "FITpulse buils passed"
+  
+      - name: Install dependencies
+        run: npm ci
+
+     
+      - name: Run Linter
+        run: npm run lint --if-present
+
+      
+      - name: Run Tests
+        run: npm test --if-present
+
+      
+      - name: Build Project
+        run: npm run build --if-present
